@@ -6,8 +6,8 @@ import SwiftUI
 struct SettingsView: View {
     let store: TimerStore
 
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var loginError: String?
+    @ViewState private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @ViewState private var loginError: String?
     private let preview = AlertPlayer()
 
     var body: some View {

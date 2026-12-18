@@ -6,8 +6,8 @@ struct PopoverView: View {
     let store: TimerStore
     let close: () -> Void
 
-    @State private var input = ""
-    @State private var showSettings = false
+    @ViewState private var input = ""
+    @ViewState private var showSettings = false
     @FocusState private var inputFocused: Bool
 
     var body: some View {

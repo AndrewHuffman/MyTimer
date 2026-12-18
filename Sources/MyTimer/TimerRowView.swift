@@ -6,14 +6,14 @@ struct TimerRowView: View {
     let store: TimerStore
     let timer: TimerItem
 
-    @State private var name: String
-    @State private var showColors = false
+    @ViewState private var name: String
+    @ViewState private var showColors = false
     @FocusState private var nameFocused: Bool
 
     init(store: TimerStore, timer: TimerItem) {
         self.store = store
         self.timer = timer
-        _name = State(initialValue: timer.name)
+        _name = ViewState(initialValue: timer.name)
     }
 
     var body: some View {
