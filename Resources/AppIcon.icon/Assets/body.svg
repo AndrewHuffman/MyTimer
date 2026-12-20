@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <!-- Stopwatch body (the floating window), crown and angled side button. -->
+  <rect x="482" y="196" width="60" height="80" rx="10" fill="#DDE1E9"/>
+  <rect x="428" y="160" width="168" height="58" rx="29" fill="#DDE1E9"/>
+  <g transform="rotate(45 786 288)">
+    <rect x="750" y="236" width="72" height="44" rx="16" fill="#DDE1E9"/>
+    <rect x="770" y="270" width="32" height="50" rx="8" fill="#DDE1E9"/>
+  </g>
+  <rect x="212" y="262" width="600" height="600" rx="120" fill="#F6F7FA"/>
+</svg>

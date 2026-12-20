@@ -36,10 +36,10 @@ Optional environment variables for `build-app.sh` (CI sets all three):
 
 The version variables change only the copy inside the bundle; `Resources/Info.plist` is left alone.
 
-App icon: `Resources/AppIcon.svg` is the source; `Resources/AppIcon.icns` is generated from it and committed, so builds need nothing extra. After editing the SVG:
+App icon: `Resources/AppIcon.icon` is the source, in Icon Composer's format (`icon.json` plus SVG layers), with light and dark versions; macOS 26 and later also derive tinted and clear ones. Open it in Icon Composer (inside Xcode) or edit the files. `Resources/Assets.car` and `Resources/AppIcon.icns` are compiled from it and committed, so builds and CI need nothing extra. After editing the icon:
 
 ```sh
-Scripts/make-icon.sh        # needs rsvg-convert: brew install librsvg
+Scripts/make-icon.sh        # needs Xcode 26 or later
 ```
 
 Tests:
@@ -115,9 +115,9 @@ Sources/MyTimer/         the app
   PopoverView.swift, TimerRowView.swift, SettingsView.swift
   AlertPlayer.swift          system sounds
 Scripts/build-app.sh     release build + .app bundle + ad-hoc signing
-Scripts/make-icon.sh     AppIcon.svg -> AppIcon.icns
+Scripts/make-icon.sh     AppIcon.icon -> Assets.car + AppIcon.icns
 Resources/Info.plist
-Resources/AppIcon.svg    the app icon source (AppIcon.icns is generated from it)
+Resources/AppIcon.icon/  the app icon source, light and dark (the .car and .icns are compiled from it)
 .github/workflows/release.yml  CI: test, universal build, GitHub releases
 ```
 

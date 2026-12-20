@@ -32,8 +32,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/MyTimer"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-# Generated from Resources/AppIcon.svg by Scripts/make-icon.sh.
-cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Generated from Resources/AppIcon.icon by Scripts/make-icon.sh.
+cp Resources/Assets.car Resources/AppIcon.icns "$APP/Contents/Resources/"
 
 # Stamp the version before signing: editing Info.plist afterwards would break
 # the signature.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <!-- 2x2 timer tiles in palette colors (Sources/MyTimerCore/Palette.swift). -->
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE5A5F"/><stop offset="1" stop-color="#D93D42"/></linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0B429"/><stop offset="1" stop-color="#D99A0B"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8A5"/><stop offset="1" stop-color="#0E9888"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C9AF5"/><stop offset="1" stop-color="#0B68CB"/></linearGradient>
+  </defs>
+  <rect x="248" y="298" width="252" height="252" rx="58" fill="url(#red)"/>
+  <rect x="524" y="298" width="252" height="252" rx="58" fill="url(#amber)"/>
+  <rect x="248" y="574" width="252" height="252" rx="58" fill="url(#teal)"/>
+  <rect x="524" y="574" width="252" height="252" rx="58" fill="url(#blue)"/>
+</svg>

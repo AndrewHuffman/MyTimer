@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <!-- Rings of time remaining: 75%, 40%, 90%, 20%, clockwise from 12 o'clock.
+       Explicit arcs and per-element opacity: Apple's SVG renderer ignores
+       stroke-dasharray and group opacity. -->
+  <circle cx="374" cy="424" r="64" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="26"/>
+  <circle cx="650" cy="424" r="64" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="26"/>
+  <circle cx="374" cy="700" r="64" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="26"/>
+  <circle cx="650" cy="700" r="64" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="26"/>
+  <path d="M 374 360 A 64 64 0 1 1 310.00 424.00" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 650 360 A 64 64 0 0 1 687.62 475.78" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 374 636 A 64 64 0 1 1 336.38 648.22" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 650 636 A 64 64 0 0 1 710.87 680.22" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+</svg>
