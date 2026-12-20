@@ -32,8 +32,6 @@ struct SettingsView: View {
             .disabled(!store.settings.showFloatingPanel)
             Toggle("Alert window when a timer finishes", isOn: setting(\.showFinishAlert))
             Toggle("Timers in the menu bar", isOn: setting(\.showInMenuBar))
-            Toggle("Names in the menu bar", isOn: setting(\.showNames))
-                .disabled(!store.settings.showInMenuBar)
 
             Toggle("Open at login", isOn: Binding(
                 get: { launchAtLogin },

@@ -19,8 +19,6 @@ public enum FloatingLayout: String, Codable, Sendable {
 public struct AppSettings: Codable, Equatable, Sendable {
     /// Name of a system sound; empty for silence.
     public var soundName: String
-    /// Show timer names next to the time in the menu bar.
-    public var showNames: Bool
     /// Show timers as pills in the menu bar.
     public var showInMenuBar: Bool
     /// Show the always-on-top floating timer window.
@@ -35,7 +33,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     public init(
         soundName: String = "Glass",
-        showNames: Bool = true,
         showInMenuBar: Bool = true,
         showFloatingPanel: Bool = true,
         showFinishAlert: Bool = true,
@@ -43,7 +40,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         floatingScale: Double = 1
     ) {
         self.soundName = soundName
-        self.showNames = showNames
         self.showInMenuBar = showInMenuBar
         self.showFloatingPanel = showFloatingPanel
         self.showFinishAlert = showFinishAlert
@@ -51,7 +47,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.floatingScale = floatingScale
     }
 
-    /// Missing keys fall back to defaults, so older state files keep loading.
+    /// Missing keys fall back to defaults and unknown ones (such as the removed
+    /// showNames) are ignored, so older state files keep loading.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = AppSettings()
@@ -59,7 +56,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
             try container.decodeIfPresent(Bool.self, forKey: key) ?? fallback
         }
         soundName = try container.decodeIfPresent(String.self, forKey: .soundName) ?? defaults.soundName
-        showNames = try bool(.showNames, defaults.showNames)
         showInMenuBar = try bool(.showInMenuBar, defaults.showInMenuBar)
         showFloatingPanel = try bool(.showFloatingPanel, defaults.showFloatingPanel)
         showFinishAlert = try bool(.showFinishAlert, defaults.showFinishAlert)

@@ -232,8 +232,8 @@ private func parse(_ input: String) -> ParsedTimer? {
         store.setColor(timer.id, colorID: store.timers[0].colorID)
         #expect(changes == 1)
 
-        store.updateSettings { $0.showNames = false }
-        store.updateSettings { $0.showNames = false }
+        store.updateSettings { $0.showFinishAlert = false }
+        store.updateSettings { $0.showFinishAlert = false }
         #expect(changes == 2)
     }
 
@@ -255,10 +255,10 @@ private func parse(_ input: String) -> ParsedTimer? {
     }
 
     @Test func settingsFromOlderFilesGetDefaults() throws {
+        // showNames was removed; files that still have it must load.
         let old = Data(#"{"soundName":"","showNames":false}"#.utf8)
         let settings = try JSONDecoder().decode(AppSettings.self, from: old)
         #expect(settings.soundName == "")
-        #expect(!settings.showNames)
         #expect(settings.showInMenuBar && settings.showFloatingPanel && settings.showFinishAlert)
         #expect(settings.floatingLayout == .grid)
         #expect(settings.floatingScale == 1)

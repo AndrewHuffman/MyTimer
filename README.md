@@ -1,6 +1,6 @@
 # MyTimer
 
-A small macOS timer. Up to 4 timers show at once as colored rows in an always-on-top floating window and as pills in the menu bar. Click the menu bar timer icon to add and manage timers.
+A small macOS timer. Up to 4 timers show at once as colored rows in an always-on-top floating window and as small colored pills in the menu bar. Click the menu bar timer icon (or any pill) to add and manage timers.
 
 ## Download
 
@@ -71,7 +71,7 @@ Each release has `MyTimer-<version>.zip` (or `MyTimer-dev.zip`) and its `.sha256
 
 ## Adding timers
 
-Click the menu bar icon, type, press Return.
+Click the menu bar icon (or any pill), type, press Return.
 
 | Input | Meaning |
 |---|---|
@@ -96,12 +96,13 @@ Unnamed timers are called `Timer 1`, `Timer 2`, and so on. Each new timer gets t
   - Switch views from the right-click menu (View) or in Settings.
 - **Finish alert:** when a timer ends, a window appears at the top center of the screen with Dismiss, +5 min and Restart. It does not take keyboard focus, so typing cannot dismiss it by accident.
 - **Popover rows:** click the color dot to recolor, click the name to rename, then pause/resume, `+1`/`+5` minutes, restart, delete.
+- **Menu bar:** with no timers it shows a stopwatch icon. The first timer takes the icon's place as a pill showing its time on its color, and newer timers line up to its left (oldest on the right, the same order as the floating window). Paused pills are dimmed with `❙❙`. When the last timer goes, the pill turns back into the icon.
 - **Finish:** the sound plays once, the timer flashes, and the time counts up (`+2:15`). Dismiss it from the alert, the `x` on its floating row, or by clicking its menu bar pill.
 - **More than 4 timers:** finished timers get a slot first, then the ones ending soonest, then paused ones. All of them are in the popover.
-- **Settings** (gear icon): finish sound, and switches for the floating window, the finish alert, the menu bar pills and their names, and open at login.
+- **Settings** (gear icon): finish sound, and switches for the floating window, the finish alert, the menu bar pills, and open at login.
 - Timers are saved in `~/Library/Application Support/MyTimer/state.json` and survive quitting and reboots.
 
-If the menu bar is full, macOS puts new items behind its "Show Hidden Menu Bar Items" (`«`) control. Hold Command and drag the pills and icon to where you want them; macOS remembers the positions.
+If the menu bar is full, macOS puts new items behind its "Show Hidden Menu Bar Items" (`«`) control. Hold Command and drag the icon (or the pill in its place) and the other pills to where you want them; macOS remembers the positions.
 
 ## Layout
 
@@ -114,7 +115,7 @@ Sources/MyTimerCore/     pure logic, unit tested
   Palette.swift            the 8 colors
 Sources/MyTimer/         the app
   DisplayCoordinator.swift     the refresh loop: snapshots for every surface, sound, next wake-up
-  StatusBarController.swift    menu bar pills and the quick-add popover
+  StatusBarController.swift    menu bar icon that turns into the first pill, the other pills, the quick-add popover
   FloatingPanelController.swift  the always-on-top timer window (grid and single views)
   FinishAlertController.swift  the window shown when a timer ends
   OverlayPanel.swift           the borderless always-on-top window both of those use
