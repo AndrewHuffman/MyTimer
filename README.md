@@ -24,6 +24,14 @@ Scripts/build-app.sh        # produces build/MyTimer.app
 open build/MyTimer.app
 ```
 
+Or build and install to `/Applications`, replacing any copy there:
+
+```sh
+Scripts/install-app.sh
+```
+
+If MyTimer is running, it is quit first and the installed copy is opened afterwards; timers carry over. "Open at login" belongs to the copy that turned it on, so if you enabled it from `build/MyTimer.app`, turn it off and on again in the installed copy's Settings.
+
 Requires Xcode (the script uses its toolchain without changing `xcode-select`). No dependencies. macOS 14 or later.
 
 Optional environment variables for `build-app.sh` (CI sets all three):
@@ -115,6 +123,7 @@ Sources/MyTimer/         the app
   PopoverView.swift, TimerRowView.swift, SettingsView.swift
   AlertPlayer.swift          system sounds
 Scripts/build-app.sh     release build + .app bundle + ad-hoc signing
+Scripts/install-app.sh   build, then install to /Applications (quits and reopens a running copy)
 Scripts/make-icon.sh     AppIcon.icon -> Assets.car + AppIcon.icns
 Resources/Info.plist
 Resources/AppIcon.icon/  the app icon source, light and dark (the .car and .icns are compiled from it)
