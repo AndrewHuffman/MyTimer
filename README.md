@@ -2,6 +2,21 @@
 
 A small macOS timer. Up to 4 timers show at once as colored rows in an always-on-top floating window and as pills in the menu bar. Click the menu bar timer icon to add and manage timers.
 
+## Download
+
+Prebuilt apps are on the [Releases page](https://github.com/AndrewHuffman/MyTimer/releases). Each one runs on Apple Silicon and Intel Macs, macOS 14 or later.
+
+- **`vX.Y.Z` releases:** versioned builds.
+- **`dev` pre-release:** the latest commit on `main`, replaced on every push.
+
+Unzip it and move `MyTimer.app` to Applications. The app is ad-hoc signed, not notarized, so macOS blocks the downloaded copy at first. Clear the quarantine flag once:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/MyTimer.app
+```
+
+Or try to open it, then go to System Settings → Privacy & Security and click Open Anyway.
+
 ## Build and run
 
 ```sh
@@ -11,11 +26,34 @@ open build/MyTimer.app
 
 Requires Xcode (the script uses its toolchain without changing `xcode-select`). No dependencies. macOS 14 or later.
 
+Optional environment variables for `build-app.sh` (CI sets all three):
+
+| Variable | Effect |
+|---|---|
+| `UNIVERSAL=1` | One binary for arm64 and x86_64 (default: this Mac's architecture only) |
+| `APP_VERSION=1.2.0` | `CFBundleShortVersionString` in the built app |
+| `APP_BUILD=42` | `CFBundleVersion` in the built app |
+
+The version variables change only the copy inside the bundle; `Resources/Info.plist` is left alone.
+
 Tests:
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
+
+## Releasing
+
+`.github/workflows/release.yml` runs the tests and builds a universal app on a GitHub macOS runner:
+
+- Every push to `main` replaces the `dev` pre-release.
+- Pushing a version tag publishes a release named after it, with generated notes:
+
+  ```sh
+  git tag v1.2.0 && git push origin v1.2.0
+  ```
+
+Each release has `MyTimer-<version>.zip` (or `MyTimer-dev.zip`) and its `.sha256`. The workflow has a commented-out section for Developer ID signing and notarization, ready for when there is an Apple Developer account.
 
 ## Adding timers
 
@@ -72,6 +110,7 @@ Sources/MyTimer/         the app
   AlertPlayer.swift          system sounds
 Scripts/build-app.sh     release build + .app bundle + ad-hoc signing
 Resources/Info.plist
+.github/workflows/release.yml  CI: test, universal build, GitHub releases
 ```
 
 ## How it stays cheap
