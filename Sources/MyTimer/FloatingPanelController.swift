@@ -292,9 +292,7 @@ private struct TimerTile: View {
         let store = actions.store
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4 * scale) {
-                if timer.paused {
-                    Image(systemName: "pause.fill").font(.system(size: (large ? 10 : 8) * scale))
-                }
+                StateIcon(timer: timer, size: (large ? 10 : 8) * scale)
                 Text(timer.name)
                     .font(.system(size: (large ? 13 : 11) * scale, weight: .medium))
                     .lineLimit(1)
@@ -337,9 +335,7 @@ private struct TimerRow: View {
 
     var body: some View {
         HStack(spacing: 6 * scale) {
-            if timer.paused {
-                Image(systemName: "pause.fill").font(.system(size: 9 * scale))
-            }
+            StateIcon(timer: timer, size: 9 * scale)
             Text(timer.name)
                 .font(.system(size: 12 * scale, weight: .medium))
                 .lineLimit(1)
@@ -370,6 +366,20 @@ private struct TimerRow: View {
     }
 }
 
+/// The mark before a timer's name: paused, or a running stopwatch. Nothing for a running countdown.
+private struct StateIcon: View {
+    let timer: TimerSnapshot
+    let size: CGFloat
+
+    var body: some View {
+        if timer.paused {
+            Image(systemName: "pause.fill").font(.system(size: size))
+        } else if timer.isStopwatch {
+            Image(systemName: "stopwatch").font(.system(size: size, weight: .semibold))
+        }
+    }
+}
+
 /// The right-click menu shared by every timer in the floating window.
 private struct TimerMenu: View {
     let timer: TimerSnapshot
@@ -382,8 +392,10 @@ private struct TimerMenu: View {
         } else {
             Button(timer.paused ? "Resume" : "Pause") { store.togglePause(timer.id) }
         }
-        Button("Add 1 Minute") { store.extend(timer.id, by: 60) }
-        Button("Add 5 Minutes") { store.extend(timer.id, by: 300) }
+        if !timer.isStopwatch {
+            Button("Add 1 Minute") { store.extend(timer.id, by: 60) }
+            Button("Add 5 Minutes") { store.extend(timer.id, by: 300) }
+        }
         Button("Restart") { store.restart(timer.id) }
         Button("Delete") { store.remove(timer.id) }
         Divider()
@@ -399,6 +411,7 @@ private struct TimerMenu: View {
         .pickerStyle(.inline)
         Divider()
         Button("New Timer…", action: actions.newTimer)
+        Button("New Stopwatch") { store.addStopwatch() }
         if store.settings.floatingScale != 1 {
             Button("Reset Size") { store.updateSettings { $0.floatingScale = 1 } }
         }

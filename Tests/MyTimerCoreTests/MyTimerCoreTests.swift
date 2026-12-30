@@ -82,7 +82,29 @@ private func parse(_ input: String) -> ParsedTimer? {
     }
 }
 
+@Suite struct StopwatchParserTests {
+    @Test(arguments: [
+        ("stopwatch", ""),
+        (" SW ", ""),
+        ("sw morning run", "morning run"),
+        ("Stopwatch lap 5", "lap 5"),   // the keyword wins over a trailing time
+    ])
+    func names(input: String, name: String) {
+        #expect(TimerInputParser.parseStopwatch(input) == name)
+    }
+
+    @Test(arguments: ["", "3h tea", "swim 30m", "my stopwatch"])
+    func rejects(input: String) {
+        #expect(TimerInputParser.parseStopwatch(input) == nil)
+    }
+}
+
 @Suite struct TimeDisplayTests {
+    @Test(arguments: [(0.0, "0:00"), (0.9, "0:00"), (135, "2:15"), (3_599.9, "59:59"), (3_600, "1h 00m"), (3_900, "1h 05m")])
+    func elapsedText(elapsed: Double, expected: String) {
+        #expect(TimeDisplay.text(elapsed: elapsed) == expected)
+    }
+
     @Test(arguments: [
         (8_040.0, "2h 14m"),
         (8_010.5, "2h 14m"),
@@ -173,6 +195,47 @@ private func parse(_ input: String) -> ParsedTimer? {
     }
 }
 
+@Suite struct StopwatchTests {
+    private let stopwatch = TimerItem(
+        kind: .stopwatch, name: "s", colorID: "red", endDate: now, originalDuration: 0, createdAt: now)
+
+    @Test func countsUpAndNeverFinishes() {
+        let later = now.addingTimeInterval(135.25)
+        #expect(stopwatch.displayText(at: later) == "2:15")
+        #expect(stopwatch.secondsUntilDisplayChange(at: later) == 0.75)
+        #expect(!stopwatch.isFinished(at: now))
+        #expect(!stopwatch.isFinished(at: later))
+        // The clock was set back.
+        #expect(stopwatch.displayText(at: now.addingTimeInterval(-60)) == "0:00")
+    }
+
+    @Test func pauseResumeAndRestart() {
+        var timer = stopwatch
+        timer.pause(at: now.addingTimeInterval(100))
+        #expect(timer.isPaused)
+        #expect(timer.elapsed(at: now.addingTimeInterval(500)) == 100)
+        timer.resume(at: now.addingTimeInterval(500))
+        #expect(timer.elapsed(at: now.addingTimeInterval(520)) == 120)
+        timer.pause(at: now.addingTimeInterval(520))
+        timer.restart(at: now.addingTimeInterval(600))
+        #expect(!timer.isPaused)
+        #expect(timer.elapsed(at: now.addingTimeInterval(605)) == 5)
+    }
+
+    @Test func cannotBeExtended() {
+        var timer = stopwatch
+        timer.extend(by: 60, at: now)
+        #expect(timer == stopwatch)
+    }
+
+    @Test func timersFromOlderFilesAreCountdowns() throws {
+        let old = Data(#"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"tea","colorID":"red","endDate":0,"originalDuration":60,"createdAt":0,"alerted":false}"#.utf8)
+        let timer = try JSONDecoder().decode(TimerItem.self, from: old)
+        #expect(timer.kind == .countdown)
+        #expect(timer.name == "tea")
+    }
+}
+
 @Suite struct SelectionTests {
     private func item(_ name: String, endsIn seconds: TimeInterval, created offset: TimeInterval) -> TimerItem {
         TimerItem(name: name, colorID: "red", endDate: now.addingTimeInterval(seconds),
@@ -196,6 +259,13 @@ private func parse(_ input: String) -> ParsedTimer? {
             paused,
         ]
         #expect(TimerSelection.visible(timers, at: now).map(\.name) == ["soon", "done", "mid", "later"])
+
+        // A running stopwatch comes after finished timers but before countdowns.
+        let stopwatch = TimerItem(kind: .stopwatch, name: "stopwatch", colorID: "red",
+                                  endDate: now.addingTimeInterval(-90), originalDuration: 0,
+                                  createdAt: now.addingTimeInterval(7))
+        #expect(TimerSelection.visible(timers + [stopwatch], at: now).map(\.name)
+            == ["soon", "done", "mid", "stopwatch"])
     }
 }
 
@@ -246,6 +316,8 @@ private func parse(_ input: String) -> ParsedTimer? {
         let store = TimerStore(fileURL: url)
         let timer = store.add(parsed("3h tea"), now: now)
         store.togglePause(timer.id, now: now.addingTimeInterval(60))
+        let stopwatch = store.addStopwatch(now: now)
+        #expect(stopwatch.name == "Stopwatch 1")
         store.updateSettings { $0.soundName = "" }
 
         let reloaded = TimerStore(fileURL: url)

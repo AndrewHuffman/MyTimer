@@ -1,6 +1,6 @@
 # MyTimer
 
-A small macOS timer. Up to 4 timers show at once as colored rows in an always-on-top floating window and as small colored pills in the menu bar. Click the menu bar timer icon (or any pill) to add and manage timers.
+A small macOS timer and stopwatch. Up to 4 timers show at once as colored rows in an always-on-top floating window and as small colored pills in the menu bar. Click the menu bar timer icon (or any pill) to add and manage timers.
 
 ## Download
 
@@ -82,8 +82,11 @@ Click the menu bar icon (or any pill), type, press Return.
 | `16:32` | 24-hour clock time, next occurrence |
 | `4:32` | No am/pm: whichever of 04:32 or 16:32 comes next |
 | `3h tea`, `4:32pm standup`, `tea 3h` | The rest of the text is the name |
+| `stopwatch`, `sw`, `sw run` | Stopwatch counting up from zero, with an optional name |
 
-Unnamed timers are called `Timer 1`, `Timer 2`, and so on. Each new timer gets the first color not already in use.
+The stopwatch button next to the field also starts one, named after whatever is typed. So does New Stopwatch in the floating window's right-click menu.
+
+Unnamed timers are called `Timer 1`, `Timer 2`, and so on (`Stopwatch 1` for stopwatches). Each new timer gets the first color not already in use.
 
 ## Using it
 
@@ -94,11 +97,12 @@ Unnamed timers are called `Timer 1`, `Timer 2`, and so on. Each new timer gets t
   - **Single view:** one timer, large, with arrows to step through the others. Double-click it, or click the grid button, to go back to grid or rows, whichever you used last.
   - **Resize:** drag the grip in the bottom-right corner to scale the whole window (0.7x to 3x); the size is remembered. Right-click, Reset Size, returns to normal.
   - Switch views from the right-click menu (View) or in Settings.
+- **Stopwatches:** sit alongside timers everywhere, marked with a stopwatch icon in the floating window. They can be paused, restarted from zero, renamed and recolored; they never finish or alert. They show `14:05` up to an hour, then `1h 05m`.
 - **Finish alert:** when a timer ends, a window appears at the top center of the screen with Dismiss, +5 min and Restart. It does not take keyboard focus, so typing cannot dismiss it by accident.
 - **Popover rows:** click the color dot to recolor, click the name to rename, then pause/resume, `+1`/`+5` minutes, restart, delete.
 - **Menu bar:** with no timers it shows a stopwatch icon. The first timer takes the icon's place as a pill showing its time on its color, and newer timers line up to its left (oldest on the right, the same order as the floating window). Paused pills are dimmed with `❙❙`. When the last timer goes, the pill turns back into the icon.
 - **Finish:** the sound plays once, the timer flashes, and the time counts up (`+2:15`). Dismiss it from the alert, the `x` on its floating row, or by clicking its menu bar pill.
-- **More than 4 timers:** finished timers get a slot first, then the ones ending soonest, then paused ones. All of them are in the popover.
+- **More than 4 timers:** finished timers get a slot first, then running stopwatches, then the timers ending soonest, then paused ones. All of them are in the popover.
 - **Settings** (gear icon): finish sound, and switches for the floating window, the finish alert, the menu bar pills, and open at login.
 - Timers are saved in `~/Library/Application Support/MyTimer/state.json` and survive quitting and reboots.
 
@@ -108,9 +112,9 @@ If the menu bar is full, macOS puts new items behind its "Show Hidden Menu Bar I
 
 ```
 Sources/MyTimerCore/     pure logic, unit tested
-  TimerItem.swift          the model: absolute end date, pause, extend, restart
-  TimerInputParser.swift   shorthand -> end date + name
-  TimeDisplay.swift        remaining -> text, and how long that text stays valid
+  TimerItem.swift          the model, countdown or stopwatch: absolute date, pause, extend, restart
+  TimerInputParser.swift   shorthand -> end date + name, or a stopwatch
+  TimeDisplay.swift        remaining or elapsed -> text, and how long that text stays valid
   TimerStore.swift         timer list, settings, menu bar selection, JSON persistence
   Palette.swift            the 8 colors
 Sources/MyTimer/         the app
@@ -133,8 +137,8 @@ Resources/AppIcon.icon/  the app icon source, light and dark (the .car and .icns
 
 ## How it stays cheap
 
-- Timers store an end date; nothing is decremented.
-- One one-shot timer for the whole app, re-armed for the moment the display next changes. A pill showing `2h 14m` wakes the app once a minute; only the last hour ticks every second. With nothing running there are no wake-ups.
+- Timers store an end date and stopwatches a start date; nothing is counted.
+- One one-shot timer for the whole app, re-armed for the moment the display next changes. A pill showing `2h 14m` wakes the app once a minute; only the last hour (or a stopwatch's first) ticks every second. With nothing running there are no wake-ups.
 - A pill is redrawn only when its content changes, and its text is laid out once per change.
 - State is written on edits, never on ticks.
 

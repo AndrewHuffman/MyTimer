@@ -31,7 +31,7 @@ struct TimerRowView: View {
             // Ticks on this timer's own second boundaries, and only while the popover is open.
             TimelineView(.periodic(from: timer.endDate, by: 1)) { context in
                 let finished = timer.isFinished(at: context.date)
-                Text(TimeDisplay.text(remaining: timer.remaining(at: context.date)))
+                Text(timer.displayText(at: context.date))
                     .monospacedDigit()
                     .foregroundStyle(finished ? Color.red : timer.isPaused ? Color.secondary : Color.primary)
             }
@@ -43,8 +43,10 @@ struct TimerRowView: View {
                 }
                 // The store changes when a timer finishes, so this is re-evaluated then.
                 .disabled(timer.isFinished(at: Date()))
-                textButton("+1", help: "Add 1 minute") { store.extend(timer.id, by: 60) }
-                textButton("+5", help: "Add 5 minutes") { store.extend(timer.id, by: 300) }
+                if !timer.isStopwatch {
+                    textButton("+1", help: "Add 1 minute") { store.extend(timer.id, by: 60) }
+                    textButton("+5", help: "Add 5 minutes") { store.extend(timer.id, by: 300) }
+                }
                 iconButton("arrow.counterclockwise", help: "Restart") { store.restart(timer.id) }
                 iconButton("xmark", help: "Delete") { store.remove(timer.id) }
             }

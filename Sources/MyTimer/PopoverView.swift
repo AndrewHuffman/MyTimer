@@ -13,11 +13,22 @@ struct PopoverView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                TextField("3h tea, 4:32pm standup, 16:32", text: $input)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.system(size: 14))
-                    .focused($inputFocused)
-                    .onSubmit(add)
+                HStack(spacing: 8) {
+                    TextField("3h tea, 4:32pm standup, 16:32", text: $input)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.system(size: 14))
+                        .focused($inputFocused)
+                        .onSubmit(add)
+                    Button {
+                        // Whatever is typed becomes the name.
+                        addStopwatch(name: TimerInputParser.parseStopwatch(input) ?? input)
+                    } label: {
+                        Image(systemName: "stopwatch").font(.system(size: 15))
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Start a stopwatch")
+                    .accessibilityLabel("Start a stopwatch")
+                }
                 hint
             }
 
@@ -49,12 +60,16 @@ struct PopoverView: View {
             Text("Type a length or a time, then an optional name. Return adds it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        } else if let name = TimerInputParser.parseStopwatch(trimmed) {
+            Text(name.isEmpty ? "Stopwatch, starts now" : "\(name) · stopwatch, starts now")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         } else if let parsed = TimerInputParser.parse(trimmed) {
             Text(preview(parsed))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
-            Text("Can't read a time from that. Try 25m, 1h30m, 4:32pm or 16:32.")
+            Text("Can't read a time from that. Try 25m, 1h30m, 4:32pm or stopwatch.")
                 .font(.caption)
                 .foregroundStyle(.red)
         }
@@ -92,8 +107,18 @@ struct PopoverView: View {
     }
 
     private func add() {
+        if let name = TimerInputParser.parseStopwatch(input) {
+            addStopwatch(name: name)
+            return
+        }
         guard let parsed = TimerInputParser.parse(input) else { return }
         store.add(parsed)
+        input = ""
+        close()
+    }
+
+    private func addStopwatch(name: String) {
+        store.addStopwatch(name: name)
         input = ""
         close()
     }

@@ -50,6 +50,14 @@ public enum TimerInputParser {
         )
     }
 
+    /// Reads `stopwatch` or `sw` plus an optional name (`sw run`). Returns the
+    /// name, empty when there is none, or nil when the input is not a stopwatch.
+    public static func parseStopwatch(_ input: String) -> String? {
+        let tokens = input.split(whereSeparator: \.isWhitespace)
+        guard let first = tokens.first, ["stopwatch", "sw"].contains(first.lowercased()) else { return nil }
+        return tokens.dropFirst().joined(separator: " ")
+    }
+
     // MARK: - Grammar
 
     enum Meridiem { case am, pm }

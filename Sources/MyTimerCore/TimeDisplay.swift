@@ -1,6 +1,6 @@
 import Foundation
 
-/// Turns seconds-remaining into the text shown in the menu bar, and reports
+/// Turns seconds remaining or elapsed into the text shown in the menu bar, and reports
 /// how long that text stays valid so the app can sleep until it changes.
 public enum TimeDisplay {
     /// - Above one hour: `2h 14m` (changes once a minute).
@@ -15,12 +15,17 @@ public enum TimeDisplay {
             }
             return "\(seconds / 60):\(pad(seconds % 60))"
         }
-        let elapsed = Int((-remaining).rounded(.down))
-        if elapsed >= 3600 {
-            let minutes = elapsed / 60
-            return "+\(minutes / 60)h \(pad(minutes % 60))m"
+        return "+" + text(elapsed: -remaining)
+    }
+
+    /// Counting up: `2:15`, then `1h 05m` from one hour (changes once a minute).
+    public static func text(elapsed: TimeInterval) -> String {
+        let seconds = Int(elapsed.rounded(.down))
+        if seconds >= 3600 {
+            let minutes = seconds / 60
+            return "\(minutes / 60)h \(pad(minutes % 60))m"
         }
-        return "+\(elapsed / 60):\(pad(elapsed % 60))"
+        return "\(seconds / 60):\(pad(seconds % 60))"
     }
 
     /// Seconds until `text(remaining:)` next returns something different.
@@ -33,7 +38,11 @@ public enum TimeDisplay {
             }
             return remaining - (seconds - 1)
         }
-        let elapsed = -remaining
+        return secondsUntilChange(elapsed: -remaining)
+    }
+
+    /// Seconds until `text(elapsed:)` next returns something different.
+    public static func secondsUntilChange(elapsed: TimeInterval) -> TimeInterval {
         if elapsed >= 3600 {
             return ((elapsed / 60).rounded(.down) + 1) * 60 - elapsed
         }

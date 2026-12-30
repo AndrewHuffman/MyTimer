@@ -5,6 +5,7 @@ import MyTimerCore
 struct TimerSnapshot: Identifiable, Equatable {
     let id: UUID
     var name: String
+    var isStopwatch: Bool
     var time: String
     var color: PaletteColor
     /// Swapped fill and text colors; alternates once a second to flash a finished timer.
@@ -90,12 +91,13 @@ final class DisplayCoordinator: NSObject {
                 let overdue = -remaining
                 wake(in: overdue.rounded(.down) + 1 - overdue)
             } else if !timer.isPaused {
-                wake(in: TimeDisplay.secondsUntilChange(remaining: remaining))
+                wake(in: timer.secondsUntilDisplayChange(at: now))
             }
             return TimerSnapshot(
                 id: timer.id,
                 name: timer.name,
-                time: TimeDisplay.text(remaining: remaining),
+                isStopwatch: timer.isStopwatch,
+                time: timer.displayText(at: now),
                 color: Palette.color(id: timer.colorID),
                 inverted: isFinished && Int(-remaining) % 2 == 0,
                 paused: timer.isPaused,
@@ -103,9 +105,9 @@ final class DisplayCoordinator: NSObject {
             )
         }
 
-        // A running timer that is not shown still has to be noticed when it ends.
+        // A running countdown that is not shown still has to be noticed when it ends.
         let shownIDs = Set(shown.map(\.id))
-        for timer in store.timers where !shownIDs.contains(timer.id) && !timer.isPaused {
+        for timer in store.timers where !shownIDs.contains(timer.id) && !timer.isPaused && !timer.isStopwatch {
             let remaining = timer.remaining(at: now)
             if remaining > 0 { wake(in: remaining) }
         }

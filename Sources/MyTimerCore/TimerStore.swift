@@ -70,8 +70,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
 public enum TimerSelection {
     public static let menuBarLimit = 4
 
-    /// Finished timers win a slot first, then running ones ending soonest,
-    /// then paused ones. The winners are returned in creation order so they
+    /// Finished timers win a slot first, then running stopwatches (newest first:
+    /// unlike countdowns, they never call for attention themselves), then running
+    /// countdowns ending soonest, then paused ones. The winners are returned in creation order so they
     /// keep a stable position in the menu bar.
     public static func visible(
         _ timers: [TimerItem],
@@ -82,8 +83,9 @@ public enum TimerSelection {
 
         func rank(_ timer: TimerItem) -> (Int, TimeInterval) {
             if timer.isFinished(at: now) { return (0, timer.endDate.timeIntervalSince(now)) }
-            if timer.isPaused { return (2, timer.remaining(at: now)) }
-            return (1, timer.remaining(at: now))
+            if timer.isPaused { return (3, abs(timer.remaining(at: now))) }
+            if timer.isStopwatch { return (1, timer.elapsed(at: now)) }
+            return (2, timer.remaining(at: now))
         }
         return timers
             .sorted { rank($0) < rank($1) }
@@ -120,10 +122,27 @@ public final class TimerStore {
     @discardableResult
     public func add(_ parsed: ParsedTimer, now: Date = Date()) -> TimerItem {
         let item = TimerItem(
-            name: parsed.name.isEmpty ? nextDefaultName() : parsed.name,
+            name: parsed.name.isEmpty ? nextDefaultName("Timer") : parsed.name,
             colorID: Palette.nextColorID(used: timers.map(\.colorID)),
             endDate: parsed.endDate,
             originalDuration: parsed.duration,
+            createdAt: now
+        )
+        timers.append(item)
+        changed()
+        return item
+    }
+
+    /// Starts a stopwatch from zero.
+    @discardableResult
+    public func addStopwatch(name: String = "", now: Date = Date()) -> TimerItem {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let item = TimerItem(
+            kind: .stopwatch,
+            name: trimmed.isEmpty ? nextDefaultName("Stopwatch") : trimmed,
+            colorID: Palette.nextColorID(used: timers.map(\.colorID)),
+            endDate: now,
+            originalDuration: 0,
             createdAt: now
         )
         timers.append(item)
@@ -192,12 +211,12 @@ public final class TimerStore {
         changed()
     }
 
-    /// "Timer N" with the smallest N not already in use.
-    private func nextDefaultName() -> String {
+    /// "Timer N" or "Stopwatch N" with the smallest N not already in use.
+    private func nextDefaultName(_ prefix: String) -> String {
         let names = Set(timers.map(\.name))
         var number = 1
-        while names.contains("Timer \(number)") { number += 1 }
-        return "Timer \(number)"
+        while names.contains("\(prefix) \(number)") { number += 1 }
+        return "\(prefix) \(number)"
     }
 
     private func changed() {
