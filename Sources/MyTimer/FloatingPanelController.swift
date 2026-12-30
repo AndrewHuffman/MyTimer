@@ -65,6 +65,9 @@ final class FloatingPanelController {
             panel.setContent(view(for: content))
             shown = content
         }
+        // On the window rather than the content, so tiles, text and shadow fade together.
+        let opacity = store.settings.floatingOpacity
+        if panel.alphaValue != opacity { panel.alphaValue = opacity }
         if !panel.isVisible { panel.orderFrontRegardless() }
     }
 
@@ -103,8 +106,7 @@ final class FloatingPanelController {
     private func resize(by widthFactor: Double, ended: Bool) {
         let start = dragStartScale ?? store.settings.floatingScale
         dragStartScale = start
-        let range = AppSettings.floatingScaleRange
-        let scale = min(max(start * widthFactor, range.lowerBound), range.upperBound)
+        let scale = (start * widthFactor).clamped(to: AppSettings.floatingScaleRange)
         liveScale = scale
         update()
         if ended {

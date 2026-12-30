@@ -334,5 +334,13 @@ private func parse(_ input: String) -> ParsedTimer? {
         #expect(settings.showInMenuBar && settings.showFloatingPanel && settings.showFinishAlert)
         #expect(settings.floatingLayout == .grid)
         #expect(settings.floatingScale == 1)
+        #expect(settings.floatingOpacity == 1)
+    }
+
+    @Test func floatingOpacityIsSavedAndKeptVisible() throws {
+        let saved = try JSONEncoder().encode(AppSettings(floatingOpacity: 0.5))
+        #expect(try JSONDecoder().decode(AppSettings.self, from: saved).floatingOpacity == 0.5)
+        let invisible = Data(#"{"floatingOpacity":0}"#.utf8)
+        #expect(try JSONDecoder().decode(AppSettings.self, from: invisible).floatingOpacity == 0.2)
     }
 }

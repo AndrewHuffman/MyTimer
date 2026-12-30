@@ -96,6 +96,7 @@ Unnamed timers are called `Timer 1`, `Timer 2`, and so on (`Stopwatch 1` for sto
   - **Single row view:** one timer as a compact one-line row, with a grid button on its left to show all timers and an arrow to step to the next one.
   - **Single view:** one timer, large, with arrows to step through the others. Double-click it, or click the grid button, to go back to grid or rows, whichever you used last.
   - **Resize:** drag the grip in the bottom-right corner to scale the whole window (0.7x to 3x); the size is remembered. Right-click, Reset Size, returns to normal.
+  - **Opacity:** the slider in Settings fades the whole window, from 100% down to 20%.
   - Switch views from the right-click menu (View) or in Settings.
 - **Stopwatches:** sit alongside timers everywhere, marked with a stopwatch icon in the floating window. They can be paused, restarted from zero, renamed and recolored; they never finish or alert. They show `14:05` up to an hour, then `1h 05m`.
 - **Finish alert:** when a timer ends, a window appears at the top center of the screen with Dismiss, +5 min and Restart. It does not take keyboard focus, so typing cannot dismiss it by accident.
@@ -103,7 +104,7 @@ Unnamed timers are called `Timer 1`, `Timer 2`, and so on (`Stopwatch 1` for sto
 - **Menu bar:** with no timers it shows a stopwatch icon. The first timer takes the icon's place as a pill showing its time on its color, and newer timers line up to its left (oldest on the right, the same order as the floating window). Paused pills are dimmed with `❙❙`. When the last timer goes, the pill turns back into the icon.
 - **Finish:** the sound plays once, the timer flashes, and the time counts up (`+2:15`). Dismiss it from the alert, the `x` on its floating row, or by clicking its menu bar pill.
 - **More than 4 timers:** finished timers get a slot first, then running stopwatches, then the timers ending soonest, then paused ones. All of them are in the popover.
-- **Settings** (gear icon): finish sound, and switches for the floating window, the finish alert, the menu bar pills, and open at login.
+- **Settings** (gear icon): finish sound, and switches for the floating window (plus its view and opacity), the finish alert, the menu bar pills, and open at login.
 - Timers are saved in `~/Library/Application Support/MyTimer/state.json` and survive quitting and reboots.
 
 If the menu bar is full, macOS puts new items behind its "Show Hidden Menu Bar Items" (`«`) control. Hold Command and drag the icon (or the pill in its place) and the other pills to where you want them; macOS remembers the positions.

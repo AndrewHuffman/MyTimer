@@ -30,6 +30,16 @@ struct SettingsView: View {
                 Text("One timer (row)").tag(FloatingLayout.singleRow)
             }
             .disabled(!store.settings.showFloatingPanel)
+            HStack(spacing: 8) {
+                Slider(value: opacity, in: AppSettings.floatingOpacityRange) {
+                    Text("Floating window opacity")
+                }
+                Text(store.settings.floatingOpacity, format: .percent.precision(.fractionLength(0)))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, alignment: .trailing)
+            }
+            .disabled(!store.settings.showFloatingPanel)
             Toggle("Alert window when a timer finishes", isOn: setting(\.showFinishAlert))
             Toggle("Timers in the menu bar", isOn: setting(\.showInMenuBar))
 
@@ -56,6 +66,15 @@ struct SettingsView: View {
                 store.updateSettings { $0.soundName = name }
                 preview.play(name)
             }
+        )
+    }
+
+    /// Rounded to 5% steps, so a drag saves only a handful of times. (The
+    /// slider's own `step` would draw tick marks.)
+    private var opacity: Binding<Double> {
+        Binding(
+            get: { store.settings.floatingOpacity },
+            set: { value in store.updateSettings { $0.floatingOpacity = (value * 20).rounded() / 20 } }
         )
     }
 

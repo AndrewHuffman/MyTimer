@@ -16,6 +16,13 @@ public enum FloatingLayout: String, Codable, Sendable {
     public var showsOneTimer: Bool { self == .single || self == .singleRow }
 }
 
+extension Comparable {
+    /// The nearest value inside the range.
+    public func clamped(to range: ClosedRange<Self>) -> Self {
+        min(max(self, range.lowerBound), range.upperBound)
+    }
+}
+
 public struct AppSettings: Codable, Equatable, Sendable {
     /// Name of a system sound; empty for silence.
     public var soundName: String
@@ -28,8 +35,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var floatingLayout: FloatingLayout
     /// Size multiplier for the floating window.
     public var floatingScale: Double
+    /// Opacity of the floating window; 1 is solid.
+    public var floatingOpacity: Double
 
     public static let floatingScaleRange: ClosedRange<Double> = 0.7...3
+    /// Stops well short of invisible, so the window can always be found.
+    public static let floatingOpacityRange: ClosedRange<Double> = 0.2...1
 
     public init(
         soundName: String = "Glass",
@@ -37,7 +48,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         showFloatingPanel: Bool = true,
         showFinishAlert: Bool = true,
         floatingLayout: FloatingLayout = .grid,
-        floatingScale: Double = 1
+        floatingScale: Double = 1,
+        floatingOpacity: Double = 1
     ) {
         self.soundName = soundName
         self.showInMenuBar = showInMenuBar
@@ -45,6 +57,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.showFinishAlert = showFinishAlert
         self.floatingLayout = floatingLayout
         self.floatingScale = floatingScale
+        self.floatingOpacity = floatingOpacity
     }
 
     /// Missing keys fall back to defaults and unknown ones (such as the removed
@@ -61,8 +74,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
         showFinishAlert = try bool(.showFinishAlert, defaults.showFinishAlert)
         floatingLayout = try container.decodeIfPresent(FloatingLayout.self, forKey: .floatingLayout)
             ?? defaults.floatingLayout
-        let scale = try container.decodeIfPresent(Double.self, forKey: .floatingScale) ?? defaults.floatingScale
-        floatingScale = min(max(scale, Self.floatingScaleRange.lowerBound), Self.floatingScaleRange.upperBound)
+        floatingScale = try (container.decodeIfPresent(Double.self, forKey: .floatingScale)
+            ?? defaults.floatingScale).clamped(to: Self.floatingScaleRange)
+        floatingOpacity = try (container.decodeIfPresent(Double.self, forKey: .floatingOpacity)
+            ?? defaults.floatingOpacity).clamped(to: Self.floatingOpacityRange)
     }
 }
 
