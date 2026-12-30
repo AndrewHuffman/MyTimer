@@ -57,7 +57,7 @@ struct PopoverView: View {
     private var hint: some View {
         let trimmed = input.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty {
-            Text("Type a length or a time, then an optional name. Return adds it.")
+            Text("Type a length, a time, or sw for a stopwatch, then a name.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else if let name = TimerInputParser.parseStopwatch(trimmed) {
